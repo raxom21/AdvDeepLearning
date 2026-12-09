@@ -1,0 +1,18 @@
+{
+  "name": "Synapse · Advanced Deep Learning",
+  "short_name": "Synapse",
+  "description": "Le cours Advanced Deep Learning (I-ILIA-202) : fiches, cartes, et des centaines de QCM type examen.",
+  "lang": "fr",
+  "start_url": "./#today",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#173a8a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
