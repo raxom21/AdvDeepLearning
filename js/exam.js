@@ -109,6 +109,8 @@
   ];
   const LENGTHS = [15, 25, 40, 60, 85, 100];
   const chOfSec = sec => C.sections[sec].ch;
+  // Séries par défaut : les chapitres du cours ; les QCM des TP (espace TP) se cochent à la main
+  const COURS = () => C.chapters.filter(c => !c.space).map(c => c.id);
   const hashStr = t => { let h = 0; for (const c of String(t)) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
   const shuffle = a => X.shuffle(a);
   // Une question de générateur (chiffres neufs) ; comptée « difficile »
@@ -173,7 +175,7 @@
   // ---------------------------------------------------------------- accueil : configurer une série
   function home() {
     const box = frame('', 'L’épreuve : énormément de QCM, très détaillés (chiffres, formules, dimensions, ordre des étapes, coquilles des slides), et quelques questions ouvertes. Ici, tu t’entraînes dans ces conditions-là.');
-    const cfg = Object.assign({ level: 'solide', n: 25, chs: C.chapters.map(c => c.id), sec: '', gens: true }, J('cfg', {}));
+    const cfg = Object.assign({ level: 'solide', n: 25, chs: COURS(), sec: '', gens: true }, J('cfg', {}));
     const seen = J('seen', {}), errs = J('err', []).filter(id => C.quiz.some(q => q.id === id));
     const unseen = C.quiz.filter(q => !seen[q.id]).length;
     const nGenSecs = Object.keys(C.gens).length;
@@ -213,7 +215,7 @@
     $('#cGen').onchange = e => { cfg.gens = e.target.checked; info(); };
     $('#cGo').onclick = () => { putJ('cfg', cfg); run({ mode: 'serie', level: cfg.level, items: buildSet(cfg), label: `Série ${LEVELS.find(l => l.k === cfg.level).name}` }); };
     $$('[data-quick]').forEach(b => b.onclick = () => {
-      const q = b.dataset.quick, all = C.chapters.map(c => c.id);
+      const q = b.dataset.quick, all = COURS();
       if (q === 'blanc') run({ mode: 'serie', level: 'examen', items: buildSet({ n: 60, level: 'examen', chs: all, gens: true }), label: 'Examen blanc', key: 'blanc' });
       if (q === 'err') run({ mode: 'serie', level: 'solide', items: shuffle(C.quiz.filter(x => errs.slice(0, 40).includes(x.id))), label: 'Mes erreurs', key: 'erreurs' });
       if (q === 'neuf') run({ mode: 'serie', level: 'solide', items: shuffle(C.quiz.filter(x => !seen[x.id])).slice(0, 25), label: 'Jamais vues', key: 'neuves' });
@@ -235,7 +237,7 @@
     window.scrollTo(0, 0);
     function show() {
       answered = false; clearInterval(timer);
-      if (isSD && i >= items.length) { items = items.concat(buildSet({ n: 40, level: 'solide', chs: C.chapters.map(c => c.id), gens: true })); }
+      if (isSD && i >= items.length) { items = items.concat(buildSet({ n: 40, level: 'solide', chs: COURS(), gens: true })); }
       if (i >= items.length) return finish();
       const it = items[i], s = C.sections[it.sec], ch = C.chapter(chOfSec(it.sec));
       const order = it.keepOrder ? it.opts.map((_, k) => k) : shuffle(it.opts.map((_, k) => k));
@@ -323,8 +325,8 @@
       $('#xmAgain').onclick = () => {
         if (isSD) return mort(true);
         if (isTM) return chrono(true);
-        const cfg = Object.assign({ level: o.level || 'solide', n: items.length || 25, chs: C.chapters.map(c => c.id), sec: '', gens: true }, J('cfg', {}));
-        run({ ...o, items: o.key === 'blanc' ? buildSet({ n: 60, level: 'examen', chs: C.chapters.map(c => c.id), gens: true }) : buildSet(cfg) });
+        const cfg = Object.assign({ level: o.level || 'solide', n: items.length || 25, chs: COURS(), sec: '', gens: true }, J('cfg', {}));
+        run({ ...o, items: o.key === 'blanc' ? buildSet({ n: 60, level: 'examen', chs: COURS(), gens: true }) : buildSet(cfg) });
       };
       window.scrollTo(0, 0);
     }
@@ -334,16 +336,16 @@
   // ---------------------------------------------------------------- mort subite et contre la montre
   function mort(go) {
     const box = frame('mort', 'Une erreur et c’est fini. Toutes les questions des deux chapitres, jamais vues d’abord. Trophées à 5, 10, 20, 35 et 50 bonnes réponses d’affilée.');
-    if (go) return run({ mode: 'mort', label: 'Mort subite', items: buildSet({ n: 40, level: 'solide', chs: C.chapters.map(c => c.id), gens: true }), key: 'mort' });
+    if (go) return run({ mode: 'mort', label: 'Mort subite', items: buildSet({ n: 40, level: 'solide', chs: COURS(), gens: true }), key: 'mort' });
     const s = stats();
     box.innerHTML = `<div class="panel xm-intro"><h2>Mort subite</h2><p>Record actuel : <b>${s.sdBest}</b> bonnes réponses d’affilée.</p>
       <p class="xm-trophies">${[5, 10, 20, 35, 50].map((t, k) => `<span class="xm-trophy ${s.sdBest >= t ? 'on g' + (k + 1) : ''}">${GRADES[k]} · ${t}</span>`).join(' ')}</p>
       <button class="btn" id="xmGo">Lancer la mort subite</button></div>`;
-    $('#xmGo').onclick = () => run({ mode: 'mort', label: 'Mort subite', items: buildSet({ n: 40, level: 'solide', chs: C.chapters.map(c => c.id), gens: true }), key: 'mort' });
+    $('#xmGo').onclick = () => run({ mode: 'mort', label: 'Mort subite', items: buildSet({ n: 40, level: 'solide', chs: COURS(), gens: true }), key: 'mort' });
   }
   function chrono(go) {
     const box = frame('chrono', '20 questions, 15 secondes chacune, sans élimination. À l’examen, il faudra enchaîner beaucoup de QCM : entraîne tes réflexes.');
-    const start = () => run({ mode: 'chrono', label: 'Contre la montre', items: buildSet({ n: 20, level: 'solide', chs: C.chapters.map(c => c.id), gens: false }), key: 'chrono' });
+    const start = () => run({ mode: 'chrono', label: 'Contre la montre', items: buildSet({ n: 20, level: 'solide', chs: COURS(), gens: false }), key: 'chrono' });
     if (go) return start();
     const s = stats();
     box.innerHTML = `<div class="panel xm-intro"><h2>Contre la montre</h2><p>Record : <b>${s.tmBest} / 20</b>. Une question sans réponse au bout de 15 s compte comme une erreur, avec sa correction.</p><button class="btn" id="xmGo">Lancer le chrono</button></div>`;

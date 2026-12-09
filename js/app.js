@@ -24,7 +24,8 @@
   // et « Projet » (chapitres marqués space: 'projet', approfondis pour le projet du cours et le TFE).
   // Toutes les vues ne montrent que l'espace courant. Il est rangé dans les topics (clé 'ui:space') pour
   // suivre d'un appareil à l'autre sans toucher à store.js, repris tel quel d'AppLangues.
-  const SPACES = [['revision', 'Révisions'], ['projet', 'Projet'], ['tp', 'TP']];
+  // Synapse : seuls les espaces qui ont des chapitres apparaissent (Révisions et TP ; pas d'espace Projet)
+  const SPACES = [['revision', 'Révisions'], ['projet', 'Projet'], ['tp', 'TP']].filter(([k]) => k === 'revision' || C.chapters.some(ch => ch.space === k));
   // Libellé de l'espace courant (en-têtes) ; 'ui:space' range l'indice de l'espace dans SPACES
   const SPACE_LABEL = { revision: 'Révisions', projet: 'espace Projet', tp: 'espace TP' };
   const spaceOfCh = ch => ch.space || 'revision';
@@ -192,6 +193,9 @@
   // Sélecteur d'espace, juste après la marque (sur téléphone, il prend une ligne entière)
   $('.brand').insertAdjacentHTML('afterend', '<div class="space-switch" id="spaceSw" role="group" aria-label="Espace"></div>');
   function paintSpace() {
+    // L'onglet « Examen » devient « Séances » dans l'espace TP
+    document.querySelectorAll('[data-view="project"] span').forEach(el => { el.textContent = curSpace() === 'tp' ? 'Séances' : N.project; });
+    $('#spaceSw').classList.toggle('hidden', SPACES.length < 2);
     $('#spaceSw').innerHTML = SPACES.map(([k, l]) => `<button type="button" data-space="${k}" class="${k === curSpace() ? 'on' : ''}" aria-pressed="${k === curSpace()}">${l}</button>`).join('');
   }
   $('#spaceSw').onclick = e => {
@@ -1072,6 +1076,7 @@
   // =====================================================================
   routes.project = (tab, arg) => {
     area = 'gram';
+    if (curSpace() === 'tp') return tpBoard();   // espace TP : préparation des séances à la place du mode Examen
     EXAM.render(tab, arg, { view, T, setT, esc, shuffle, icon, head, toast, modal, closeModal, richText, plainOf, secLink, isRead, chOf, go, notationsToggle, aiInto, recallHtml });
   };
 

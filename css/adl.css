@@ -6,10 +6,10 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --a1: #7aa2ff; --a2: #ff8f5a; --a3: #f5c542; --g1: #e09a52; --g2: #b8bec8; --g3: #f2c94c; --g4: #7fd1de; --g5: #9fb4ff; } }
 :root[data-theme="dark"] { --a1: #7aa2ff; --a2: #ff8f5a; --a3: #f5c542; --g1: #e09a52; --g2: #b8bec8; --g3: #f2c94c; --g4: #7fd1de; --g5: #9fb4ff; }
 body { --hero: linear-gradient(125deg, #173a8a 0%, #2b59c3 50%, #b4400e 100%); }
-#spaceSw { display: none; } /* un seul espace dans cette app */
+#spaceSw.hidden { display: none; } /* affiché dès qu'il y a un espace TP */
 
 /* ---------- 2. Fond : cinq figures par page ---------- */
-body { --art-a: var(--f1); --art-b: var(--f2); }
+body, body[data-space="tp"] { --art-a: var(--f1); --art-b: var(--f2); } /* l’espace TP garde les figures de Synapse (nova.css visait courbes-a/b.svg, absentes) */
 body { --f1: url('../img/reseau.svg'); --f2: url('../img/activations.svg'); --f3: url('../img/attention.svg'); --f4: url('../img/convolution.svg'); --f5: url('../img/recurrent.svg'); }
 body[data-route="cards"] { --f1: url('../img/attention.svg'); --f2: url('../img/recurrent.svg'); --f3: url('../img/reseau.svg'); --f4: url('../img/activations.svg'); --f5: url('../img/convolution.svg'); }
 body[data-route="quiz"], body[data-route="project"] { --f1: url('../img/convolution.svg'); --f2: url('../img/attention.svg'); --f3: url('../img/activations.svg'); --f4: url('../img/reseau.svg'); --f5: url('../img/recurrent.svg'); }
@@ -147,3 +147,23 @@ body[data-route="tutor"], body[data-route="progress"], body[data-route="settings
   .xm-big, .xm-open { transition: none; }
   .xm-big:hover:not(:disabled), .xm-open:hover { transform: none; }
 }
+
+/* ---------- Schémas en SVG des fiches de TP (couleurs du thème, lisibles en clair et en sombre) ---------- */
+.fiche figure.schema { margin: 18px auto; max-width: min(640px, 100%); overflow-x: auto; padding: 12px 12px 8px; border-radius: 14px; background: var(--card); box-shadow: var(--sh-1); }
+.fiche figure.schema svg { display: block; width: 100%; height: auto; color: var(--ink); font-family: var(--font); overflow: visible; }
+.fiche figure.schema figcaption { margin-top: 8px; font-size: .86rem; color: var(--ink-2); text-align: center; }
+.schema text { fill: currentColor; font-size: 12.5px; }
+.schema text.s { font-size: 11.5px; } .schema text.b { font-weight: 650; } .schema text.mut { fill: var(--ink-2); }
+.schema text.t1 { fill: var(--a1); } .schema text.t2 { fill: var(--a2); }
+.schema .ln { stroke: currentColor; fill: none; stroke-width: 1.4; }
+.schema .ln2 { stroke: var(--a1); fill: none; stroke-width: 2.2; }
+.schema .ln3 { stroke: var(--a2); fill: none; stroke-width: 2.2; }
+.schema .grid { stroke: var(--line); stroke-width: 1; }
+.schema .bx { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+.schema .b1 { fill: color-mix(in srgb, var(--a1) 18%, var(--card)); stroke: var(--a1); stroke-width: 1.4; }
+.schema .b2 { fill: color-mix(in srgb, var(--a2) 20%, var(--card)); stroke: var(--a2); stroke-width: 1.4; }
+.schema .b3 { fill: color-mix(in srgb, var(--a3) 26%, var(--card)); stroke: var(--a3); stroke-width: 1.4; }
+.schema .f1 { fill: var(--a1); } .schema .f2 { fill: var(--a2); } .schema .f3 { fill: var(--a3); }
+.schema .dot { fill: var(--a1); stroke: var(--card); stroke-width: 1.5; }
+.fiche details.sol { margin: 14px 0; }
+.fiche details.sol > summary { color: color-mix(in srgb, var(--a2) 80%, var(--ink)); }
