@@ -167,3 +167,27 @@ body[data-route="tutor"], body[data-route="progress"], body[data-route="settings
 .schema .dot { fill: var(--a1); stroke: var(--card); stroke-width: 1.5; }
 .fiche details.sol { margin: 14px 0; }
 .fiche details.sol > summary { color: color-mix(in srgb, var(--a2) 80%, var(--ink)); }
+
+/* ---------- Espace TP : onglets des TP, fiches numérotées, barre de navigation et sommaire d'une fiche ---------- */
+.tp-tabs { margin-bottom: 14px; }
+.tp-top h2 { margin: 4px 0 8px; }
+.tp-stats { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 10px; font-size: .92rem; }
+.tp-fiches a { align-items: center; }
+.tp-n { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-weight: 700; font-size: .85rem; background: color-mix(in srgb, var(--a1) 14%, var(--card)); color: color-mix(in srgb, var(--a1) 80%, var(--ink)); }
+.tp-n.done { background: var(--good-bg); color: var(--good); } .tp-n .i { width: 16px; height: 16px; }
+details.tp-group > summary { display: flex; justify-content: space-between; gap: 10px; }
+.tp-nav { margin-bottom: 10px; }
+.tp-chips { display: flex; gap: 6px; overflow-x: auto; padding: 8px 2px 10px; scrollbar-width: thin; }
+.tp-chips a { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: .84rem; white-space: nowrap; text-decoration: none; color: var(--ink-2); background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.tp-chips a b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 50%; font-size: .75rem; background: var(--surface-2); color: var(--ink); }
+.tp-chips a.done b { background: var(--good-bg); color: var(--good); }
+.tp-chips a.on { color: #fff; background: var(--a1); box-shadow: none; } .tp-chips a.on b { background: rgba(255,255,255,.25); color: #fff; }
+.fiche-toc { margin: 10px 0 16px; }
+.toc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.toc-chips button { border: 0; cursor: pointer; font: 500 .82rem var(--font); padding: 6px 11px; border-radius: 10px; text-align: left; color: var(--ink-2); background: var(--surface); }
+.toc-chips button:hover { background: color-mix(in srgb, var(--a1) 12%, var(--card)); color: var(--ink); }
+.fiche h4 { scroll-margin-top: 80px; }
+.toc-fab { position: fixed; left: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 30; display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer; font: 600 .82rem var(--font); padding: 9px 14px; border-radius: 999px; color: var(--ink); background: var(--card); box-shadow: var(--sh-2); }
+.toc-fab .i { width: 16px; height: 16px; }
+@media (min-width: 900px) { .toc-fab { bottom: 24px; left: auto; right: 96px; } }
+.fiche-toc { scroll-margin-top: 80px; }

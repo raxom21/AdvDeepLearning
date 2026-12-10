@@ -883,10 +883,10 @@
     const proj = curSpace() === 'projet';
     const tpHead = ['Espace TP', 'Les séances de TP', 'Une fiche par étape de chaque TP : ce qu’il faut savoir avant, la démarche, le code, les résultats attendus (tirés de vraies exécutions) et les questions à préparer. Les solutions sont repliées : essaie d’abord. Coche « Dans ma séance » pour le TP qui arrive.'];
     view.innerHTML = (curSpace() === 'tp' ? head(...tpHead) : head(proj ? 'Espace Projet' : 'Cours', 'Les chapitres', proj ? 'Ce qu’il faut maîtriser à fond pour le projet et le TFE : Active learning, puis Bandits, puis le cas TFE. Chaque notion va de l’idée au savoir-faire chiffré, puis à la version précise et au lien avec la banque.' : 'Les chapitres actifs alimentent ta séance du jour, notion par notion, dans l’ordre du cours. Active un chapitre pas encore vu pour prendre de l’avance.'))
-      + courseTabs('ch') + spaceChs().map(ch => {
+      + courseTabs('ch') + (curSpace() === 'tp' ? tpChs() : spaceChs()).map(ch => {
         const on = activeChs().includes(ch.id), nRead = ch.sections.filter(isRead).length;
         return `<div class="chapter ${on ? 'on' : ''}">
-          <div class="chapter-head"><div><span class="eyebrow">${ch.space === 'tp' ? `Séance de TP${ch.lab && ch.lab.graded ? ' · évaluée' : ''}` : ch.space === 'projet' ? 'Espace Projet' : ch.seen ? `Vu en cours le ${new Date(ch.seen).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long' })}` : (ch.kind || 'Cours')} · ${esc(ch.source)}</span>
+          <div class="chapter-head"><div><span class="eyebrow">${ch.space === 'tp' ? `${esc(ch.kind || 'TP')}${ch.lab && ch.lab.graded ? ' · évalué' : ''} · <a class="link" href="#project/tp/${ch.id}">sommaire et questions</a>` : ch.space === 'projet' ? 'Espace Projet' : ch.seen ? `Vu en cours le ${new Date(ch.seen).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long' })}` : (ch.kind || 'Cours')} · ${esc(ch.source)}</span>
             <h2>${esc(ch.title)}</h2><p class="muted">${esc(ch.pitch)}</p></div>
             <label class="check toggle"><input type="checkbox" data-ch="${ch.id}" ${on ? 'checked' : ''}> Dans ma séance</label></div>
           <div class="meter ${meterCls(pct(chMastery(ch.id)))}"><i style="width:${pct(chMastery(ch.id))}%"></i></div>
@@ -911,12 +911,21 @@
       { href: '#tutor/oral/' + sec, label: 'L’expliquer sans notes' },
       { href: '#tutor/ask/' + sec, label: 'Approfondir avec le tuteur' },
     ][lv];
-    view.innerHTML = `<div class="sec-page">` + backLink('#course', ch.title) + `
-      <div class="page-head"><span class="eyebrow">${esc(ch.short)} · notion ${idx + 1} / ${ch.sections.length}${s.slides ? ` · slides ${esc(s.slides)}` : ''}</span><h1>${esc(s.title)}</h1></div>
+    // Espace TP : sommaire du TP et barre des fiches en haut ; sommaire de la fiche (ses intertitres) pour y sauter sans défiler
+    const isTp = ch.space === 'tp';
+    let hk = 0; const heads = [];
+    const ficheHtml = isTp ? s.fiche.replace(/<h4>([\s\S]*?)<\/h4>/g, (m, t) => { heads.push(t.replace(/<[^>]+>/g, '')); return `<h4 id="fh${hk++}">${t}</h4>`; }) : s.fiche;
+    const tpNav = isTp ? `<nav class="tp-nav"><a class="link small" href="#project/tp/${ch.id}">${icon('back')} Sommaire du ${esc(ch.kind || 'TP')}</a>
+      <div class="tp-chips">${ch.sections.map((id, k) => `<a href="#course/${id}" class="${id === sec ? 'on' : ''} ${isRead(id) ? 'done' : ''}" title="${esc(C.sections[id].title)}"><b>${k + 1}</b>${esc(C.sections[id].nav || C.sections[id].title)}</a>`).join('')}</div></nav>` : '';
+    const toc = isTp && heads.length > 2 ? `<details class="xd fiche-toc" id="ficheToc"><summary>Dans cette fiche (${heads.length} étapes)</summary><div class="toc-chips">${heads.map((t, k) => `<button type="button" data-goto="fh${k}">${esc(t.length > 60 ? t.slice(0, 58) + '…' : t)}</button>`).join('')}</div></details>` : '';
+    view.innerHTML = `<div class="sec-page">` + (isTp ? tpNav : backLink('#course', ch.title)) + `
+      <div class="page-head"><span class="eyebrow">${esc(ch.short)} · ${isTp ? 'fiche' : 'notion'} ${idx + 1} / ${ch.sections.length}${s.slides ? ` · ${isTp ? '' : 'slides '}${esc(s.slides)}` : ''}</span><h1>${esc(s.title)}</h1></div>
+      ${toc}
       ${stageBar(sec, true)}
       <div class="idea"><span class="eyebrow">L’idée en une phrase</span><p>${esc(s.summary)}</p></div>
       ${notationsBox(sec, !read)}
-      <article class="panel fiche">${s.fiche}</article>
+      <article class="panel fiche">${ficheHtml}</article>
+      ${toc ? `<button type="button" class="toc-fab" id="tocFab">${icon('more')} Étapes</button>` : ''}
       ${(s.notes || []).length ? `<section class="notes"><div class="section-head"><h2>Tes notes de cours</h2><span class="muted small">reprises de ton PDF annoté</span></div>
         ${s.notes.map(n => `<div class="note"><span class="eyebrow">Slide ${n.p}</span><p>« ${esc(n.t)} »</p>${n.fix ? `<p class="fix-note">${icon('bulb')} <b>Relecture :</b> ${esc(n.fix)}</p>` : ''}</div>`).join('')}</section>` : ''}
       ${savedDetailsOf(sec).length ? `<section class="notes"><div class="section-head"><h2>Tes compléments</h2><span class="muted small">explications gardées depuis les cartes et les exercices</span></div>
@@ -932,6 +941,9 @@
     const mr = $('#markRead');
     if (mr) mr.onclick = () => { setT('read:' + sec, { score: 1 }); toast(`Notion ajoutée : ${secCards(sec).length} cartes arrivent dans tes révisions.`, 3500); go(); };
     $$('[data-drop]').forEach(b => b.onclick = () => { dropDetail(b.dataset.drop); go(); });
+    $$('[data-goto]').forEach(b => b.onclick = () => { const h = document.getElementById(b.dataset.goto); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    const chipOn = $('.tp-chips a.on'); if (chipOn) chipOn.parentNode.scrollLeft = chipOn.offsetLeft - chipOn.parentNode.offsetLeft - 24;
+    const fab = $('#tocFab'); if (fab) fab.onclick = () => { const t = $('#ficheToc'); t.open = true; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   }
 
   // =====================================================================
@@ -1076,37 +1088,40 @@
   // =====================================================================
   routes.project = (tab, arg) => {
     area = 'gram';
-    if (curSpace() === 'tp') return tpBoard();   // espace TP : préparation des séances à la place du mode Examen
+    if (tab === 'tp') setSpace('tp');            // lien « sommaire du TP » depuis une fiche
+    if (curSpace() === 'tp') return tpBoard(tab === 'tp' ? arg : '');   // espace TP : sommaire des séances à la place du mode Examen
     EXAM.render(tab, arg, { view, T, setT, esc, shuffle, icon, head, toast, modal, closeModal, richText, plainOf, secLink, isRead, chOf, go, notationsToggle, aiInto, recallHtml });
   };
 
-  // Séances de TP (espace TP) : choisir la prochaine séance, et cocher les questions de chaque énoncé
-  // (rangées dans les topics 'step:<id>' comme la feuille de route du projet, donc synchronisées).
-  function tpBoard() {
-    const chs = spaceChs(), st = id => T('step:' + id) || {};
-    const nx = T('tp:next'), nextCh = chs.find(c => nx && nx.note === c.id);
-    const doneOf = ch => (ch.lab.checklist || []).filter(x => st(x.id).score > 0).length;
-    const block = ch => {
-      const list = ch.lab.checklist || [], d = doneOf(ch), p = list.length ? pct(d / list.length) : 0;
-      const firstOpen = ch.sections.find(id => level(id) < 1);
-      return `<section class="section" id="tp-${ch.id}"><div class="section-head"><h2>${esc(ch.title)}</h2><span class="muted small">${d} / ${list.length} questions préparées${ch.lab.graded ? ' · <b>évalué</b>' : ''}</span></div>
-        <div class="meter ${meterCls(p)}" style="margin-bottom:12px"><i style="width:${p}%"></i></div>
-        <p class="small muted">Dossier Moodle : « ${esc(ch.lab.folder)} » · fichiers : ${ch.lab.files.map(f => `<code>${esc(f)}</code>`).join(', ')}</p>
-        <p class="small">${firstOpen ? `Fiche à lire ensuite : ${secLink(firstOpen)}` : `<span class="ok-mark">${icon('check')} Toutes les fiches lues</span>`} · <a class="link" href="#course/${ch.sections[0]}">toutes les fiches de ce TP</a></p>
-        <div class="road">${[...new Set(list.map(x => x.group))].map(g => `<h4 class="road-group">${esc(g)}</h4>` + list.filter(x => x.group === g).map(x => `<div class="road-step ${st(x.id).score > 0 ? 'done' : ''}">
-          <label class="check"><input type="checkbox" data-step="${x.id}" ${st(x.id).score > 0 ? 'checked' : ''}><span><b>${esc(x.title)}</b>${x.sec ? ` · <a class="link small" href="#course/${x.sec}">fiche</a>` : ''}<br><span class="muted small">${esc(x.hint)}</span></span></label>
+  // Séances de TP (espace TP) : un onglet par TP (TP 1, TP 2…), ses fiches numérotées en haut de page,
+  // puis les questions de l'énoncé à cocher, repliées par partie (rangées dans les topics 'step:<id>', donc synchronisées).
+  const tpNum = ch => parseInt(String(ch.kind || ch.short || '').replace(/\D+/g, ''), 10) || 99;
+  const tpChs = () => spaceChs().slice().sort((a, b) => tpNum(a) - tpNum(b));
+  function tpBoard(sel) {
+    const chs = tpChs(), st = id => T('step:' + id) || {};
+    const nx = T('tp:next');
+    const cur = chs.find(c => c.id === sel) || chs.find(c => nx && nx.note === c.id) || chs[0];
+    if (!cur) { view.innerHTML = head('TP', 'Mes séances de TP', 'Aucun TP pour le moment.'); return; }
+    if (sel && cur.id === sel && !(nx && nx.note === sel)) { setT('tp:next', { score: 1, note: sel }); setActive(sel, true); }
+    const list = cur.lab.checklist || [], done = x => st(x.id).score > 0, d = list.filter(done).length, p = list.length ? pct(d / list.length) : 0;
+    const nRead = cur.sections.filter(isRead).length, firstOpen = cur.sections.find(id => !isRead(id));
+    const groups = [...new Set(list.map(x => x.group))], openGroup = groups.find(g => list.some(x => x.group === g && !done(x)));
+    view.innerHTML = head('TP', 'Mes séances de TP', 'Choisis ton TP : ses fiches d’abord (dans l’ordre), puis les questions de l’énoncé à cocher au fur et à mesure.')
+      + `<div class="tabs tp-tabs">${chs.map(c => `<a href="#project/tp/${c.id}" class="${c === cur ? 'active' : ''}">${esc(c.kind || c.short)}</a>`).join('')}</div>`
+      + `<section class="panel surface tp-top"><span class="eyebrow accent">${esc(cur.kind || '')}${cur.lab.graded ? ' · évalué' : ''}</span><h2>${esc(cur.title)}</h2>
+        <div class="tp-stats"><span><b>${nRead} / ${cur.sections.length}</b> fiches lues</span><span><b>${d} / ${list.length}</b> questions préparées</span></div>
+        <div class="meter ${meterCls(p)}"><i style="width:${p}%"></i></div>
+        <div class="row" style="margin-top:12px"><a class="btn" href="#course/${firstOpen || cur.sections[0]}">${firstOpen ? `Reprendre : fiche ${cur.sections.indexOf(firstOpen) + 1}` : 'Revoir la première fiche'} ${icon('arrow')}</a><a class="btn ghost" href="#quiz/${firstOpen || cur.sections[0]}">Exercices</a></div></section>
+      <section class="section"><div class="section-head"><h2>Les fiches, dans l’ordre</h2><span class="muted small">touche une fiche pour l’ouvrir</span></div>
+        <ol class="sec-list tp-fiches">${cur.sections.map((id, k) => `<li><a href="#course/${id}"><span class="tp-n ${isRead(id) ? 'done' : ''}">${isRead(id) ? icon('check') : k + 1}</span><span class="t">${esc(C.sections[id].title)}</span><span class="muted small">${LEVEL_NAMES[level(id)]}</span></a></li>`).join('')}</ol></section>
+      <section class="section"><div class="section-head"><h2>Questions de l’énoncé</h2><span class="muted small">${d} / ${list.length} cochées</span></div>
+        <div class="road">${groups.map(g => { const items = list.filter(x => x.group === g), dg = items.filter(done).length;
+          return `<details class="xd tp-group" ${g === openGroup ? 'open' : ''}><summary><b>${esc(g)}</b> <span class="muted small">${dg} / ${items.length}</span></summary>` + items.map(x => `<div class="road-step ${done(x) ? 'done' : ''}">
+          <label class="check"><input type="checkbox" data-step="${x.id}" ${done(x) ? 'checked' : ''}><span><b>${esc(x.title)}</b>${x.sec ? ` · <a class="link small" href="#course/${x.sec}">fiche ${cur.sections.indexOf(x.sec) + 1}</a>` : ''}<br><span class="muted small">${esc(x.hint)}</span></span></label>
           <div class="road-note"><textarea data-note="${x.id}" rows="1" placeholder="Note : résultat obtenu, valeur, commentaire…">${esc(st(x.id).note || '')}</textarea>${AI.hasKey() ? `<button class="link small" data-check="${x.id}">${icon('bulb')} Faire vérifier ma note</button>` : ''}</div>
-          <div class="ai-slot" id="ck-${x.id}"></div></div>`).join('')).join('')}</div></section>`;
-    };
-    view.innerHTML = head('TP', 'Préparer tes séances', 'Chaque TP est découpé en fiches (onglet Fiches) et en questions de l’énoncé à cocher ici. Choisis ta prochaine séance : ses fiches passent en priorité dans ta séance du jour.')
-      + `<div class="panel surface"><span class="eyebrow accent">Prochaine séance</span>
-        <label class="field"><span>Quel TP ?</span><select id="tpNext"><option value="">Choisir…</option>${chs.map(c => `<option value="${c.id}" ${nextCh && nextCh.id === c.id ? 'selected' : ''}>${esc(c.title)}</option>`).join('')}</select></label>
-        ${nextCh ? `<p>${doneOf(nextCh)} / ${(nextCh.lab.checklist || []).length} questions préparées. ${(() => { const nq = (nextCh.lab.checklist || []).find(x => !(st(x.id).score > 0)); return nq ? `Prochaine : <b>${esc(nq.title)}</b>.` : 'Tout est prêt.'; })()}</p>
-          <p class="small muted">${esc(nextCh.lab.before)}</p><div class="row"><a class="btn" href="#course/${nextCh.sections.find(id => level(id) < 1) || nextCh.sections[0]}">Ouvrir la fiche suivante ${icon('arrow')}</a><a class="btn ghost" href="#tp-${nextCh.id}" id="goBlock">Voir les questions</a></div>` : '<p class="small muted">Indique quel TP a lieu à la prochaine séance.</p>'}</div>`
-      + (nextCh ? [nextCh, ...chs.filter(c => c !== nextCh)] : chs).map(block).join('');
-    $('#tpNext').onchange = e => { const id = e.target.value; if (!id) return; setT('tp:next', { score: 1, note: id }); setActive(id, true); go(); };
-    const gb = $('#goBlock'); if (gb) gb.onclick = e => { e.preventDefault(); $('#tp-' + nextCh.id).scrollIntoView({ behavior: 'smooth' }); };
-    $$('[data-step]').forEach(cb => cb.onchange = () => { setT('step:' + cb.dataset.step, { score: cb.checked ? 1 : 0, note: st(cb.dataset.step).note || '' }); go(); });
+          <div class="ai-slot" id="ck-${x.id}"></div></div>`).join('') + '</details>'; }).join('')}</div></section>
+      <details class="xd"><summary>Avant la séance et fichiers</summary><p class="small">${esc(cur.lab.before)}</p><p class="small muted">Dossier Moodle : « ${esc(cur.lab.folder)} » · fichiers : ${cur.lab.files.map(f => `<code>${esc(f)}</code>`).join(', ')}</p></details>`;
+    $$('[data-step]').forEach(cb => cb.onchange = () => { setT('step:' + cb.dataset.step, { score: cb.checked ? 1 : 0, note: st(cb.dataset.step).note || '' }); cb.closest('.road-step').classList.toggle('done', cb.checked); });
     $$('[data-note]').forEach(ta => ta.onchange = () => { const s0 = st(ta.dataset.note); setT('step:' + ta.dataset.note, { score: s0.score || 0, note: ta.value.trim() }); });
     // Vérification d'une note par l'IA : cohérence du résultat ; pour un TP évalué, des pistes seulement
     $$('[data-check]').forEach(b => b.onclick = () => {

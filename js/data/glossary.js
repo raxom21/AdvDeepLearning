@@ -24,7 +24,7 @@
     E(R`\arg\max`, 'argument du maximum', R`L’indice (la classe) qui donne la plus grande valeur, pas la valeur elle-même.`, R`\\arg\\max`),
     E(R`P_k,\ E_i`, 'paramètres et erreur locale', R`$P_k=(a_1,\dots,a_N)$ : les paramètres à l’étape $k$ ; $E_i=(y_i-F(X_i))^2$ : erreur sur la donnée $i$ ; $E=\sum E_i$.`, R`P_0|P_1|E_1|E_i|P_k`),
     E(R`N,\ k`, 'données, taille de mini-batch', R`$N$ données ; mini-batchs de $k$ : $N/k$ itérations par époque.`, R`N/k|\\lceil N/k`),
-    E(R`TP,\ FP,\ TN,\ FN`, 'cases de la matrice de confusion', R`Vrais positifs, faux positifs, vrais négatifs, faux négatifs.`, R`TP|FP`),
+    E(R`TP,\ FP,\ TN,\ FN`, 'cases de la matrice de confusion', R`Vrais positifs, faux positifs, vrais négatifs, faux négatifs.`, R`\bFP\b|\bFN\b|\bTN\b`), // « TP » seul : ambigu (travaux pratiques)
     E(R`\lambda`, 'coefficient de régularisation', R`Pondère la pénalité L1 ($\lambda\sum|w_j|$) ou L2 ($\lambda\sum w_j^2$) ; hyperparamètre à optimiser.`, R`\\lambda`),
     E(R`\mu_B,\ \sigma_B^2,\ \epsilon`, 'statistiques du mini-batch', R`Moyenne et variance des activations sur le mini-batch ; $\epsilon$ évite la division par zéro.`, R`\\mu_B|\\sigma_B`),
     E(R`\hat x`, 'activation normalisée', R`$\frac{x-\mu_B}{\sqrt{\sigma_B^2+\epsilon}}$ (batch normalization).`, R`\\hat x`),
